@@ -29,7 +29,7 @@
       "dropped": 0,
       "corrupted": 0,
       "crc_rejected": 0,
-      "seconds": 0.018,
+      "seconds": 0.011,
       "ok": true
     },
     {
@@ -41,7 +41,7 @@
       "dropped": 45,
       "corrupted": 11,
       "crc_rejected": 11,
-      "seconds": 0.05,
+      "seconds": 0.038,
       "ok": true
     },
     {
@@ -53,7 +53,7 @@
       "dropped": 108,
       "corrupted": 15,
       "crc_rejected": 15,
-      "seconds": 0.548,
+      "seconds": 0.542,
       "ok": true
     },
     {
@@ -65,7 +65,7 @@
       "dropped": 245,
       "corrupted": 51,
       "crc_rejected": 51,
-      "seconds": 1.056,
+      "seconds": 1.04,
       "ok": true
     },
     {
@@ -77,7 +77,7 @@
       "dropped": 490,
       "corrupted": 60,
       "crc_rejected": 60,
-      "seconds": 5.576,
+      "seconds": 5.547,
       "ok": true
     },
     {
@@ -89,7 +89,7 @@
       "dropped": 1081,
       "corrupted": 124,
       "crc_rejected": 124,
-      "seconds": 15.621,
+      "seconds": 15.581,
       "ok": true
     }
   ]

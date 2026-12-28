@@ -54,7 +54,7 @@ def fig_floor(name, fire):
         body += (f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{"#ccc" if dead else "#777"}" '
                  f'stroke-width="6" {"stroke-dasharray=\"12 10\"" if dead else ""}/>')
         mx, my = (x1 + x2) / 2, (y1 + y2) / 2
-        body += text(mx + (0 if y1 == y2 else 34), my + (34 if y1 == y2 else 8), f"{e.length:g} m", 18, fill="#777")
+        body += text(mx + (0 if y1 == y2 else 44), my + (40 if y1 == y2 else 8), f"{e.length:g} m", 24, fill="#666")
     for sid in b.signs:
         if sid in net.fire:
             continue
@@ -67,16 +67,16 @@ def fig_floor(name, fire):
     for k, n in b.nodes.items():
         x, y = P[k]
         if k in net.fire:
-            body += f'<circle cx="{x}" cy="{y}" r="34" fill="#d1242f"/>' + text(x, y + 9, k, 24, fill="white", weight="bold")
+            body += f'<circle cx="{x}" cy="{y}" r="44" fill="#d1242f"/>' + text(x, y + 11, k, 30, fill="white", weight="bold")
         elif n.is_exit:
-            body += f'<rect x="{x-48}" y="{y-26}" width="96" height="52" rx="6" fill="#1a7f37"/>' \
-                    + text(x, y + 9, k.replace("EXIT_", "EXIT "), 24, fill="white", weight="bold")
+            body += f'<rect x="{x-62}" y="{y-30}" width="124" height="60" rx="6" fill="#1a7f37"/>' \
+                    + text(x, y + 10, k.replace("EXIT_", "EXIT "), 28, fill="white", weight="bold")
         else:
             r = net.routers[k].best_route()
-            body += f'<circle cx="{x}" cy="{y}" r="32" fill="#fff" stroke="#0b3d91" stroke-width="5"/>' \
-                    + text(x, y + 9, k, 24, weight="bold", fill="#0b3d91")
+            body += f'<circle cx="{x}" cy="{y}" r="42" fill="#fff" stroke="#0b3d91" stroke-width="5"/>' \
+                    + text(x, y + 11, k, 30, weight="bold", fill="#0b3d91")
             if r:
-                body += text(x - 40, y - 40, f"{r[1]:g} m", 20, anchor="end", fill="#0b3d91")
+                body += text(x - 46, y - 46, f"{r[1]:g} m", 28, anchor="end", fill="#0b3d91", weight="bold")
     w = int(OX * 2 + 14 * S)
     h = int(OY + 9 * S + 60)
     svg(name, w, h, body, arrow_colour="#1a7f37")
@@ -141,18 +141,18 @@ def fig_sequence():
 
 # ------------------------------------------------------------ bar chart util
 def bar_chart(name, title, groups, series, values, ylabel, colours):
-    W, H, ml, mb, mt = 1400, 720, 120, 110, 80
+    W, H, ml, mb, mt = 1000, 600, 100, 110, 70
     pw, ph = W - ml - 60, H - mb - mt
     raw = max(max(v) for v in values) * 1.1 / 5
     mag = 10 ** len(str(int(raw))) / 10
     tick = next(m * mag for m in (1, 2, 2.5, 5, 10) if m * mag >= raw)
     vmax = tick * 5
-    body = text(W / 2, 45, title, 30, weight="bold")
+    body = text(W / 2, 42, title, 30, weight="bold")
     for t in range(6):
         val = vmax * t / 5
         y = mt + ph - ph * t / 5
         body += f'<line x1="{ml}" y1="{y}" x2="{ml+pw}" y2="{y}" stroke="#ddd"/>'
-        body += text(ml - 12, y + 8, f"{val:.0f}", 22, anchor="end")
+        body += text(ml - 12, y + 8, f"{val:.0f}", 24, anchor="end")
     body += f'<line x1="{ml}" y1="{mt+ph}" x2="{ml+pw}" y2="{mt+ph}" stroke="#000" stroke-width="2"/>'
     body += f'<text x="30" y="{mt+ph/2}" font-family="{FONT}" font-size="24" text-anchor="middle" transform="rotate(-90 30 {mt+ph/2})">{ylabel}</text>'
     gw = pw / len(groups)
@@ -164,12 +164,12 @@ def bar_chart(name, title, groups, series, values, ylabel, colours):
             bh = ph * v / vmax
             x = gx + si * bw
             body += f'<rect x="{x}" y="{mt+ph-bh}" width="{bw-4}" height="{bh}" fill="{colours[si]}"/>'
-            body += text(x + bw / 2 - 2, mt + ph - bh - 8, f"{v:g}", 20)
-        body += text(ml + gi * gw + gw / 2, mt + ph + 34, g, 22)
+            body += text(x + bw / 2 - 2, mt + ph - bh - 8, f"{v:g}", 22)
+        body += text(ml + gi * gw + gw / 2, mt + ph + 34, g, 24)
     lx = ml + 20
     for si, s in enumerate(series):
-        body += f'<rect x="{lx}" y="{H-50}" width="26" height="26" fill="{colours[si]}"/>' + text(lx + 36, H - 30, s, 22, anchor="start")
-        lx += 40 + len(s) * 12
+        body += f'<rect x="{lx}" y="{H-50}" width="26" height="26" fill="{colours[si]}"/>' + text(lx + 36, H - 30, s, 24, anchor="start")
+        lx += 50 + len(s) * 12
     svg(name, W, H, body)
 
 

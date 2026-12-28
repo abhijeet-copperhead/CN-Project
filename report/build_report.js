@@ -55,9 +55,9 @@ const P = (text, o = {}) => new Paragraph({
   children: runs(text, { size: 24 }),
 });
 
-const bullet = (text) => new Paragraph({
+const bullet = (text, align = AlignmentType.JUSTIFIED) => new Paragraph({
   numbering: { reference: "bullets", level: 0 },
-  alignment: AlignmentType.JUSTIFIED, spacing: { line: 300, after: 80 },
+  alignment: align, spacing: { line: 300, after: 80 },
   children: runs(text, { size: 24 }),
 });
 
@@ -68,7 +68,7 @@ const formula = (text) => new Paragraph({
 
 const mono = (text) => new Paragraph({
   alignment: AlignmentType.CENTER, spacing: { before: 60, after: 120 },
-  children: [new TextRun({ text, font: MONO, size: 22 })],
+  children: [new TextRun({ text, font: MONO, size: 24, bold: true })],
 });
 
 function section(num, title) {
@@ -159,8 +159,8 @@ const expected = (r) => {
 };
 
 // ============================================================== TITLE
-const centre = (children, before = 0, after = 0) => new Paragraph({
-  alignment: AlignmentType.CENTER, spacing: { before, after, line: 276 }, children });
+const centre = (children, before = 0, after = 0, line = 276) => new Paragraph({
+  alignment: AlignmentType.CENTER, spacing: { before, after, line }, children });
 const tr = (text, o = {}) => new TextRun({ text, font: SERIF, size: 28, ...o });
 
 const logo = pngSize(path.join(FIG, "dsatm_logo.png"));
@@ -170,19 +170,19 @@ const titlePage = [
       transformation: { width: 6.6 * 96, height: Math.round(6.6 * 96 * logo.h / logo.w) },
       altText: { title: "DSATM logo", description: "Dayananda Sagar Academy of Technology and Management", name: "logo" } })] }),
   centre([tr("COURSE: COMPUTER NETWORKS", { bold: true })], 1100),
-  centre([tr("Course Code: ", { bold: true }), tr("BIS502")], 0),
+  centre([tr("Course Code: ", { bold: true }), tr("BIS502")], 100),
   centre([tr("Continuous Comprehensive Assessment (CCA)", { bold: true })], 400),
   centre([tr("Report On", { bold: true })], 200),
   centre([tr("SAFEEXIT AND LIGHTDROP – BELLMAN-FORD EVACUATION ROUTING AND RELIABLE PACKET-BASED FILE TRANSFER",
-    { bold: true, italics: true, underline: {}, color: "2F5496", size: 30 })], 500),
-  centre([tr("Submitted by")], 1300),
+    { bold: true, italics: true, underline: {}, color: "2F5496", size: 30 })], 500, 0, 380),
+  centre([tr("Submitted by")], 1150),
   centre([tr(`${STUDENT} - ${USN}`)], 220),
   centre([tr("Submitted to")], 220),
   centre([tr("Course Handling Faculty")], 220),
   centre([tr("Dr. Vanajaroselin Chirchi")], 400),
-  centre([tr("Professor")], 0),
+  centre([tr("Professor")], 100),
   centre([tr("DEPARTMENT OF INFORMATION SCIENCE AND ENGINEERING", { bold: true, size: 30 })], 1300),
-  centre([tr("2026-27", { bold: true })], 0),
+  centre([tr("2026-27", { bold: true })], 100),
 ];
 
 // ======================================================== CONTENTS PAGES
@@ -388,11 +388,11 @@ add(section(6, "Analysis"),
   P("The same fires were tested with and without the rules of section 5.2. Table 5 and Fig. 8 show the number of rounds."),
   ...table("Rounds needed after a fire", ["Fire", "Plain distance vector", "Poisoned reverse", "With loop guard"],
     scen.map((s, i) => [s, ...modes.map((m) => conv[m][i])]), [31, 23, 23, 23], ["l", "c", "c", "c"]),
-  ...figure("fig_convergence.png", "Rounds Needed with Different Loop Rules", 5.6),
+  ...figure("fig_convergence.png", "Rounds Needed with Different Loop Rules", 5.0),
   P("A fire at S6 removes one sign, but every exit can still be reached, so every method needs only 3 or 4 rounds. When an exit is lost, plain distance-vector routing counts to infinity. Signs point at each other for 66 to 97 rounds while their distances slowly grow to 1000 m. During this time people could be sent in circles. Poisoned reverse helps only when the loop has two signs. With the loop guard the signs always agree after 9 rounds."),
   sub("6.4 Sending a file"),
   P("Fig. 9 shows a demonstration with a file of 500,000 bytes, 20 % loss and 5 % damaged packets. The receiver needed four NACK rounds. In the first round 127 packets were missing, in the last only 4. All 23 damaged packets were found by the CRC, and the file was identical."),
-  ...figure("fig_screen_lightdrop.png", "LightDrop Transfer with 20 % Loss", 6.4),
+  ...figure("fig_screen_lightdrop.png", "LightDrop Transfer with 20 % Loss", 5.6),
   sub("6.5 What happens when packets are lost?"),
   P("A packet is useless if it is lost (probability p) or if it arrives damaged (probability c). The share of useless packets is therefore q = p + (1 – p) · c. A packet must be sent again until it arrives, so on average one packet needs 1 / (1 – q) attempts. For N packets the expected number of sent packets is"),
   formula("S = N / (1 – q)"),
@@ -400,7 +400,7 @@ add(section(6, "Analysis"),
     LD.map((r) => [pct(r.loss), pct(r.corrupt), expected(r), r.sent, r.rounds, r.ok ? "Yes" : "No"]),
     [14, 15, 18, 17, 18, 18], ["c", "c", "c", "c", "c", "c"]),
   P("The measured values in Table 6 are close to the formula. This shows that LightDrop repeats only what is really missing. Fig. 10 compares all packets with the repeated ones."),
-  ...figure("fig_lightdrop.png", "Packets Sent and Repeated for Different Losses", 5.4),
+  ...figure("fig_lightdrop.png", "Packets Sent and Repeated for Different Losses", 4.6),
 );
 
 // 7 ---------------------------------------------------------------------
@@ -471,7 +471,7 @@ add(section(9, "References"),
   bullet("**Routing:** run \u201cpython3 -m safeexit\u201d, then add \u201c--fire S6\u201d or \u201c--smoke S3-S4\u201d."),
   bullet("**Loops:** add \u201c--no-loop-guard\u201d to see the count-to-infinity problem."),
   bullet("**Transfer:** run \u201cpython3 -m lightdrop demo --loss 0.2 --corrupt 0.05\u201d."),
-  bullet("**Two computers:** start \u201cpython3 -m lightdrop receive\u201d on one computer and \u201cpython3 -m lightdrop send file.pdf --host <IP>\u201d on the other."),
+  bullet("**Two computers:** start \u201cpython3 -m lightdrop receive\u201d on one computer and \u201cpython3 -m lightdrop send file.pdf --host <IP>\u201d on the other.", AlignmentType.LEFT),
   P("The automatic tests are started with “python3 -m unittest discover -s tests”."),
 );
 

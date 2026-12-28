@@ -87,7 +87,7 @@ def fig_architecture():
     b += box(X + 60, 232, 440, 38, ["channel.py: drop / corrupt on purpose"], size=19)
     b += arrow(X + 280, 280, X + 280, 370, both=True)
     b += t(X + 295, 320, "UDP, port 9000", 19, anchor="start", weight="bold")
-    b += t(X + 295, 344, "DATA →   ← NACK / COMPLETE", 18, anchor="start")
+    b += t(X + 295, 344, "DATA / NACK, COMPLETE", 18, anchor="start")
     b += f'<rect x="{X+30}" y="370" width="500" height="270" fill="#fff" stroke="#000" stroke-width="1.6"/>'
     b += t(X + 280, 396, "receiver.py", 21, weight="bold")
     b += box(X + 60, 412, 440, 46, ["Check CRC-32, drop bad packets"], size=19)
