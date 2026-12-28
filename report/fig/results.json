@@ -1,24 +1,4 @@
 {
-  "convergence": {
-    "Plain distance vector": [
-      3,
-      97,
-      97,
-      66
-    ],
-    "Poisoned reverse": [
-      4,
-      66,
-      66,
-      66
-    ],
-    "Poisoned reverse + loop guard": [
-      4,
-      9,
-      9,
-      9
-    ]
-  },
   "lightdrop": [
     {
       "loss": 0,
@@ -29,7 +9,7 @@
       "dropped": 0,
       "corrupted": 0,
       "crc_rejected": 0,
-      "seconds": 0.011,
+      "seconds": 0.021,
       "ok": true
     },
     {
@@ -41,7 +21,7 @@
       "dropped": 45,
       "corrupted": 11,
       "crc_rejected": 11,
-      "seconds": 0.038,
+      "seconds": 0.047,
       "ok": true
     },
     {
@@ -53,7 +33,7 @@
       "dropped": 108,
       "corrupted": 15,
       "crc_rejected": 15,
-      "seconds": 0.542,
+      "seconds": 0.535,
       "ok": true
     },
     {
@@ -65,7 +45,7 @@
       "dropped": 245,
       "corrupted": 51,
       "crc_rejected": 51,
-      "seconds": 1.04,
+      "seconds": 1.039,
       "ok": true
     },
     {
@@ -77,7 +57,7 @@
       "dropped": 490,
       "corrupted": 60,
       "crc_rejected": 60,
-      "seconds": 5.547,
+      "seconds": 5.565,
       "ok": true
     },
     {
@@ -89,8 +69,77 @@
       "dropped": 1081,
       "corrupted": 124,
       "crc_rejected": 124,
-      "seconds": 15.581,
+      "seconds": 15.588,
       "ok": true
+    }
+  ],
+  "chunks": [
+    {
+      "chunk": 256,
+      "packets": 3907,
+      "sent": 4433,
+      "resent": 526,
+      "rounds": 4,
+      "header_pct": 7.9,
+      "seconds": 0.087,
+      "ok": true
+    },
+    {
+      "chunk": 512,
+      "packets": 1954,
+      "sent": 2213,
+      "resent": 259,
+      "rounds": 3,
+      "header_pct": 4.1,
+      "seconds": 0.034,
+      "ok": true
+    },
+    {
+      "chunk": 1024,
+      "packets": 977,
+      "sent": 1099,
+      "resent": 122,
+      "rounds": 2,
+      "header_pct": 2.1,
+      "seconds": 0.534,
+      "ok": true
+    },
+    {
+      "chunk": 1450,
+      "packets": 690,
+      "sent": 788,
+      "resent": 98,
+      "rounds": 3,
+      "header_pct": 1.5,
+      "seconds": 0.02,
+      "ok": true
+    }
+  ],
+  "crc": [
+    {
+      "bits": 1,
+      "tested": 20000,
+      "caught": 20000
+    },
+    {
+      "bits": 2,
+      "tested": 20000,
+      "caught": 20000
+    },
+    {
+      "bits": 3,
+      "tested": 20000,
+      "caught": 20000
+    },
+    {
+      "bits": 8,
+      "tested": 20000,
+      "caught": 20000
+    },
+    {
+      "bits": 32,
+      "tested": 20000,
+      "caught": 20000
     }
   ]
 }

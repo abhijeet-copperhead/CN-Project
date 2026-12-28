@@ -1,11 +1,13 @@
-# CN Project: SafeExit and LightDrop
+# CN Project: LightDrop
 
-Two small Computer Networks projects in plain Python. Both use only the standard library, so you don't need to install anything.
+**LightDrop** is a reliable file transfer program over UDP, written in plain Python (standard library only, nothing to install).
 
-| Project | Networking idea | What it does |
-|---|---|---|
-| **SafeExit** | Distance-vector routing (Bellman-Ford, as in RIP) | Every emergency exit sign acts as a router. The signs swap distance vectors with their neighbours, and each one points to the shortest *safe* way out. If a fire or smoke is reported, the signs re-route by themselves. |
-| **LightDrop** | Reliable transport over UDP | Splits a file into numbered packets and puts a CRC-32 on each one. Lost or corrupted packets are recovered with NACK-based selective repeat. At the end, SHA-256 confirms the whole file arrived intact. |
+UDP gives no promise of delivery, so LightDrop adds reliability itself:
+
+1. The file is split into numbered packets of 1024 bytes (sequence numbers).
+2. Every packet carries a CRC-32 checksum. Damaged packets are thrown away.
+3. After sending everything, the sender sends `DONE`. The receiver answers with a **NACK** listing only the missing packets (selective repeat), and the sender resends just those.
+4. At the end, a SHA-256 hash of the whole file proves the copy is identical.
 
 ## Requirements
 
@@ -18,41 +20,6 @@ cd CN-Project
 ```
 
 > Windows: write `python` wherever these steps say `python3`.
-
----
-
-## SafeExit
-
-```bash
-python3 -m safeexit                                   # normal day: every sign points to its nearest exit
-python3 -m safeexit --fire S6                         # fire at sign S6
-python3 -m safeexit --live --fire S10,S8              # converge first, then fire breaks out and signs re-route
-python3 -m safeexit --fire S6 --smoke S3-S4 -v        # smoky corridor + print every routing round
-python3 -m safeexit --live --fire S10,S8 --no-loop-guard   # see the count-to-infinity problem
-python3 -m safeexit --building my_floor.json          # your own floor plan
-```
-
-| Option | Meaning |
-|---|---|
-| `--fire S7,S3` | These signs or exits are on fire. They go dark and nobody may pass through them. |
-| `--smoke S1-S2` | This corridor is smoky, so its cost is multiplied by 5. |
-| `--block S8-EXIT_B` | This corridor is closed. |
-| `--live` | Run normal routing first, then add the hazards and show how the signs re-converge. |
-| `--no-poison`, `--no-loop-guard` | Turn off loop protection so you can compare. |
-| `-v` | Print each sign's distance after every round. |
-
-The output is an ASCII map. Each sign shows its arrow, `E` marks an exit and `X` marks a fire. After the map comes a table with every sign's next hop, exit, distance and full path. The last line compares the distributed result with a centralised Bellman-Ford run (`MATCH`).
-
-**Floor plan format** (`safeexit/buildings/office.json`):
-
-```json
-{ "name": "My floor",
-  "nodes": [ {"id": "EXIT_A", "type": "exit", "pos": [0, 0]},
-             {"id": "S1", "pos": [2, 0]} ],
-  "edges": [ ["EXIT_A", "S1"], ["S1", "S2", 12.5] ] }
-```
-
-An edge without a length gets its length from the grid positions (1 unit = 5 m).
 
 ---
 
@@ -88,25 +55,23 @@ To send between two computers, use the receiver's IP address as `--host`. You ma
 ## Tests and measurements
 
 ```bash
-python3 -m unittest discover -s tests -v     # 12 tests
+python3 -m unittest discover -s tests -v     # 10 tests
 python3 experiments.py                       # numbers used in the report
 ```
 
 ## Project layout
 
 ```
-safeexit/      router.py (sign routers, DV protocol), bellman_ford.py (reference),
-               building.py (floor plan), __main__.py (CLI + ASCII map), buildings/office.json
 lightdrop/     packet.py (format + CRC-32), channel.py (fault injection),
                sender.py, receiver.py, __main__.py (CLI)
-tests/         unit tests for both projects
-report/        project report (DOCX + PDF)
+tests/         unit tests
+report/        project report (DOCX + PDF) and the scripts that build it
 experiments.py reproduces the tables in the report
 ```
 
 ## Report
 
-`report/CCA_Report_SafeExit_LightDrop_Abhijeet_Sharma_1DT24IS003.pdf` (and the editable `.docx`) is the CCA report in the DSATM format. It runs to 17 pages: a title page, contents tables, sections 1 to 9, 10 figures and 7 tables. It uses A4 paper and Times New Roman, with a border on every page.
+`report/CCA_Report_LightDrop_Abhijeet_Sharma_1DT24IS003.pdf` (and the editable `.docx`) is the CCA report in the DSATM format. It runs to 16 pages: a title page, contents tables, sections 1 to 9, 9 figures and 8 tables. It uses A4 paper and Times New Roman, with a border on every page.
 
 To rebuild the report after changing code or text (needs Node.js and LibreOffice):
 

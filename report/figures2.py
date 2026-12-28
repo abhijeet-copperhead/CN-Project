@@ -3,9 +3,12 @@
     python3 report/figures2.py      -> report/fig/*.svg  (convert with soffice, see README)
 """
 
+import os
 import re
 import subprocess
 import sys
+import tempfile
+import time
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -57,48 +60,37 @@ def poly(points):
 # ------------------------------------------------------------ architecture
 def fig_architecture():
     b = ""
-    # SafeExit panel
-    b += f'<rect x="20" y="20" width="560" height="640" fill="{PANEL}" stroke="#000" stroke-width="1.6"/>'
-    b += t(300, 52, "SafeExit (python -m safeexit)", 24, weight="bold")
-    b += box(70, 80, 460, 60, ["Floor plan: office.json", "signs, exits, corridor lengths"])
-    b += arrow(300, 140, 300, 180)
-    b += f'<rect x="50" y="180" width="500" height="250" fill="#fff" stroke="#000" stroke-width="1.6"/>'
-    b += t(300, 208, "EvacuationNetwork (one round = all signs talk)", 21, weight="bold")
-    for i, (x, lab) in enumerate([(80, "Sign S1"), (230, "Sign S2"), (380, "Sign S3")]):
-        b += box(x, 240, 120, 56, [lab, "router"], fill=PANEL, size=19)
-    b += arrow(200, 268, 230, 268, both=True)
-    b += arrow(350, 268, 380, 268, both=True)
-    b += t(300, 330, "distance vectors: exit → (cost, path)", 19)
-    b += box(80, 350, 420, 60, ["Bellman-Ford: D(x) = min [ c(x,v) + D(v) ]", "poisoned reverse + loop guard"], size=19)
-    b += arrow(300, 430, 300, 470)
-    b += t(316, 456, "hazards: fire, smoke", 18, anchor="start", weight="bold")
-    b += box(70, 470, 460, 60, ["Check with central Bellman-Ford"])
-    b += arrow(300, 530, 300, 570)
-    b += box(70, 570, 460, 64, ["Output: ASCII map with arrows,", "table of next hop and distance"])
-
-    # LightDrop panel
-    X = 620
-    b += f'<rect x="{X}" y="20" width="560" height="640" fill="{PANEL}" stroke="#000" stroke-width="1.6"/>'
-    b += t(X + 280, 52, "LightDrop (python -m lightdrop)", 24, weight="bold")
-    b += f'<rect x="{X+30}" y="80" width="500" height="200" fill="#fff" stroke="#000" stroke-width="1.6"/>'
-    b += t(X + 280, 106, "sender.py", 21, weight="bold")
-    b += box(X + 60, 120, 440, 46, ["Split file into 1024-byte packets"], size=19)
-    b += box(X + 60, 176, 440, 46, ["Header: seq. number + CRC-32"], size=19)
-    b += box(X + 60, 232, 440, 38, ["channel.py: drop / corrupt on purpose"], size=19)
-    b += arrow(X + 280, 280, X + 280, 370, both=True)
-    b += t(X + 295, 320, "UDP, port 9000", 19, anchor="start", weight="bold")
-    b += t(X + 295, 344, "DATA / NACK, COMPLETE", 18, anchor="start")
-    b += f'<rect x="{X+30}" y="370" width="500" height="270" fill="#fff" stroke="#000" stroke-width="1.6"/>'
-    b += t(X + 280, 396, "receiver.py", 21, weight="bold")
-    b += box(X + 60, 412, 440, 46, ["Check CRC-32, drop bad packets"], size=19)
-    b += box(X + 60, 468, 440, 46, ["Store by sequence number, find gaps"], size=19)
-    b += box(X + 60, 524, 440, 46, ["Send NACK with missing numbers"], size=19)
-    b += box(X + 60, 580, 440, 46, ["Join packets, check SHA-256, save"], size=19)
-    svg("fig_architecture", 1200, 680, b)
+    def panel(x, title, items, fills):
+        out = f'<rect x="{x}" y="20" width="420" height="500" fill="{PANEL}" stroke="#000" stroke-width="1.6"/>'
+        out += t(x + 210, 56, title, 23, weight="bold")
+        for i, (lines, fill) in enumerate(zip(items, fills)):
+            y = 84 + i * 84
+            out += box(x + 25, y, 370, 62, lines, fill=fill, size=20)
+            if i < len(items) - 1:
+                out += arrow(x + 210, y + 62, x + 210, y + 84)
+        return out
+    b += panel(20, "Sender (lightdrop send)",
+               [["Read the file,", "compute SHA-256"], ["Split into 1024-byte packets"],
+                ["Add header: sequence", "number + CRC-32"], ["Send all packets, then DONE;", "resend packets in NACK"],
+                ["channel.py: lose or damage", "packets on purpose (testing)"]],
+               ["#fff"] * 4 + ["#fff4d6"])
+    b += panel(860, "Receiver (lightdrop receive)",
+               [["Check CRC-32,", "throw away bad packets"], ["Store payload by", "sequence number"],
+                ["On DONE: find gaps,", "send NACK [missing]"], ["Join packets in order,", "check SHA-256"],
+                ["Save file, send COMPLETE"]], ["#fff"] * 5)
+    b += f'<rect x="490" y="150" width="340" height="250" rx="40" fill="#e8eef8" stroke="#000" stroke-width="1.6" stroke-dasharray="8 6"/>'
+    b += t(660, 190, "IP network", 23, weight="bold")
+    b += t(660, 218, "UDP datagrams, port 9000", 20)
+    b += arrow(450, 270, 850, 270)
+    b += t(660, 258, "META, DATA, DONE", 20, weight="bold")
+    b += arrow(850, 340, 450, 340)
+    b += t(660, 328, "META_ACK, NACK, COMPLETE", 20, weight="bold")
+    b += t(660, 380, "(packets may be lost or damaged)", 18, fill="#b42318")
+    svg("fig_architecture", 1300, 540, b)
 
 
 # ---------------------------------------------------------- flowcharts
-def diamond(cx, cy, w, h, lines, size=19):
+def diamond(cx, cy, w, h, lines, size=23):
     pts = f"{cx},{cy-h/2} {cx+w/2},{cy} {cx},{cy+h/2} {cx-w/2},{cy}"
     out = f'<polygon points="{pts}" fill="#fff" stroke="#000" stroke-width="1.6"/>'
     n = len(lines)
@@ -108,87 +100,95 @@ def diamond(cx, cy, w, h, lines, size=19):
 
 
 def terminal(cx, cy, w, h, label):
-    return box(cx - w / 2, cy - h / 2, w, h, [label], rx=h / 2, size=20)
+    return box(cx - w / 2, cy - h / 2, w, h, [label], rx=h / 2, size=24)
 
 
 def fig_flow_lightdrop():
     cx, W = 300, 380
     b = terminal(cx, 30, 140, 40, "Start")
     b += arrow(cx, 50, cx, 75)
-    b += box(cx - W / 2, 75, W, 56, ["Read file, split into packets,", "compute SHA-256"], size=19)
+    b += box(cx - W / 2, 75, W, 56, ["Read file, split into packets,", "compute SHA-256"], size=23)
     b += arrow(cx, 131, cx, 156)
-    b += box(cx - W / 2, 156, W, 46, ["Send META"], size=19)
+    b += box(cx - W / 2, 156, W, 46, ["Send META"], size=23)
     b += arrow(cx, 202, cx, 222)
     b += diamond(cx, 267, 300, 90, ["META_ACK", "received?"])
     b += poly([(cx - 150, 267), (cx - 230, 267), (cx - 230, 179), (cx - W / 2, 179)])
-    b += t(cx - 160, 257, "No", 19, weight="bold", anchor="end")
+    b += t(cx - 160, 257, "No", 22, weight="bold", anchor="end")
     b += arrow(cx, 312, cx, 342)
-    b += t(cx + 10, 332, "Yes", 19, anchor="start", weight="bold")
-    b += box(cx - W / 2, 342, W, 46, ["Send every DATA packet once"], size=19)
+    b += t(cx + 10, 332, "Yes", 22, anchor="start", weight="bold")
+    b += box(cx - W / 2, 342, W, 46, ["Send every DATA packet once"], size=23)
     b += arrow(cx, 388, cx, 413)
-    b += box(cx - W / 2, 413, W, 46, ["Send DONE, wait 0.5 s"], size=19)
+    b += box(cx - W / 2, 413, W, 46, ["Send DONE, wait 0.5 s"], size=23)
     b += arrow(cx, 459, cx, 479)
     b += diamond(cx, 524, 300, 90, ["Any reply?"])
     b += poly([(cx - 150, 524), (cx - 230, 524), (cx - 230, 436), (cx - W / 2, 436)])
-    b += t(cx - 160, 514, "No", 19, weight="bold", anchor="end")
+    b += t(cx - 160, 514, "No", 22, weight="bold", anchor="end")
     b += arrow(cx, 569, cx, 594)
-    b += t(cx + 10, 588, "Yes", 19, anchor="start", weight="bold")
+    b += t(cx + 10, 588, "Yes", 22, anchor="start", weight="bold")
     b += diamond(cx, 639, 300, 90, ["NACK or", "COMPLETE?"])
     b += poly([(cx + 150, 639), (cx + 260, 639), (cx + 260, 560)])
-    b += box(cx + 150, 480, 220, 80, ["Resend only the", "missing packets"], size=19)
+    b += box(cx + 150, 480, 220, 80, ["Resend only the", "missing packets"], size=23)
     b += poly([(cx + 260, 480), (cx + 260, 436), (cx + W / 2, 436)])
-    b += t(cx + 160, 629, "NACK", 19, anchor="start", weight="bold")
+    b += t(cx + 160, 629, "NACK", 22, anchor="start", weight="bold")
     b += arrow(cx, 684, cx, 714)
-    b += t(cx + 10, 704, "COMPLETE", 19, anchor="start", weight="bold")
-    b += box(cx - W / 2, 714, W, 56, ["Receiver checked SHA-256,", "file saved"], size=19)
+    b += t(cx + 10, 704, "COMPLETE", 22, anchor="start", weight="bold")
+    b += box(cx - W / 2, 714, W, 56, ["Receiver checked SHA-256,", "file saved"], size=23)
     b += arrow(cx, 770, cx, 795)
     b += terminal(cx, 815, 140, 40, "End")
     svg("fig_flow_lightdrop", 720, 845, b)
 
 
-def fig_flow_safeexit():
-    cx, W = 420, 400
+def fig_flow_receiver():
+    cx, W, D = 280, 330, 260
+    BUS, RX, RW = 780, 470, 260
     b = terminal(cx, 30, 140, 40, "Start")
     b += arrow(cx, 50, cx, 75)
-    b += box(cx - W / 2, 75, W, 56, ["Load floor plan; exits have", "distance 0, signs know nothing"], size=19)
-    b += arrow(cx, 131, cx, 156)
-    b += box(cx - W / 2, 156, W, 56, ["Every live sign sends its", "distance vector to neighbours"], size=19)
-    b += arrow(cx, 212, cx, 237)
-    b += box(cx - W / 2, 237, W, 56, ["Drop routes that pass through", "this sign (loop guard)"], size=19)
-    b += arrow(cx, 293, cx, 318)
-    b += box(cx - W / 2, 318, W, 56, ["New cost = link cost + cost", "of neighbour; keep the minimum"], size=19)
-    b += arrow(cx, 374, cx, 394)
-    b += diamond(cx, 444, 300, 100, ["Did any table", "change?"])
-    b += poly([(cx + 150, 444), (cx + 250, 444), (cx + 250, 184), (cx + W / 2, 184)])
-    b += t(cx + 160, 434, "Yes", 19, anchor="start", weight="bold")
-    b += arrow(cx, 494, cx, 524)
-    b += t(cx + 10, 514, "No", 19, anchor="start", weight="bold")
-    b += box(cx - W / 2, 524, W, 56, ["Each sign shows an arrow to", "its next hop (converged)"], size=19)
-    b += arrow(cx, 580, cx, 600)
-    b += diamond(cx, 650, 300, 100, ["Fire or smoke", "reported?"])
-    b += poly([(cx - 150, 650), (cx - 250, 650), (cx - 250, 184), (cx - W / 2, 184)])
-    b += t(cx - 260, 420, "Yes: change", 18, anchor="end", weight="bold")
-    b += t(cx - 260, 442, "link costs", 18, anchor="end", weight="bold")
-    b += arrow(cx, 700, cx, 730)
-    b += t(cx + 10, 720, "No", 19, anchor="start", weight="bold")
-    b += terminal(cx, 750, 140, 40, "End")
-    svg("fig_flow_safeexit", 760, 780, b)
+    b += box(cx - W / 2, 75, W, 46, ["Wait for a UDP datagram"], size=23)
+    rows = [(189, ["CRC-32", "correct?"], "No", ["Throw it away", "(counted as corrupt)"], "Yes"),
+            (300, ["META?"], "Yes", ["Save name, size, hash;", "send META_ACK"], "No"),
+            (411, ["DATA?"], "Yes", ["Store payload at its", "sequence number"], "No (DONE)"),
+            (522, ["All packets", "received?"], "No", ["Send NACK with the", "missing numbers"], "Yes")]
+    prev = 121
+    for cy, q, side, action, down in rows:
+        b += arrow(cx, prev, cx, cy - 43)
+        if prev != 121:
+            b += t(cx + 10, cy - 52, last_down, 22, anchor="start", weight="bold")
+        b += diamond(cx, cy, D, 86, q)
+        b += arrow(cx + D / 2, cy, RX, cy)
+        b += t(cx + D / 2 + 8, cy - 8, side, 22, anchor="start", weight="bold")
+        b += box(RX, cy - 28, RW, 56, action, size=21)
+        b += f'<line x1="{RX + RW}" y1="{cy}" x2="{BUS}" y2="{cy}" stroke="#000" stroke-width="2"/>'
+        prev, last_down = cy + 43, down
+    b += poly([(BUS, 522), (BUS, 98), (cx + W / 2, 98)])
+    b += arrow(cx, 565, cx, 590)
+    b += t(cx + 10, 582, "Yes", 22, anchor="start", weight="bold")
+    b += box(cx - W / 2, 590, W, 56, ["Join packets in order,", "compare SHA-256"], size=23)
+    b += arrow(cx, 646, cx, 671)
+    b += box(cx - W / 2, 671, W, 46, ["Send COMPLETE, save file"], size=23)
+    b += arrow(cx, 717, cx, 742)
+    b += terminal(cx, 762, 140, 40, "End")
+    svg("fig_flow_receiver", 810, 795, b)
 
 
 # ------------------------------------------------------- output screenshots
-def screenshot(name, title, lines, width=1240, size=19):
+def window(title, lines, y0=0, width=1240, size=18):
     lh = size + 7
-    h = 70 + lh * len(lines) + 20
-    b = f'<rect x="1" y="1" width="{width-2}" height="{h-2}" fill="#fafafa" stroke="#888" stroke-width="2"/>'
-    b += f'<rect x="1" y="1" width="{width-2}" height="44" fill="#e6e6e6" stroke="#888" stroke-width="2"/>'
+    h = 70 + lh * len(lines) + 16
+    b = f'<rect x="1" y="{y0+1}" width="{width-2}" height="{h-2}" fill="#fafafa" stroke="#888" stroke-width="2"/>'
+    b += f'<rect x="1" y="{y0+1}" width="{width-2}" height="44" fill="#e6e6e6" stroke="#888" stroke-width="2"/>'
     for i, c in enumerate(["#ff5f57", "#febc2e", "#28c840"]):
-        b += f'<circle cx="{26 + i * 26}" cy="23" r="8" fill="{c}"/>'
-    b += t(width / 2, 30, title, 19, font="Liberation Sans, Arial", fill="#333")
+        b += f'<circle cx="{26 + i * 26}" cy="{y0+23}" r="8" fill="{c}"/>'
+    b += t(width / 2, y0 + 30, title, 19, font="Liberation Sans, Arial", fill="#333")
     for i, line in enumerate(lines):
-        colour = "#1a7f37" if re.search(r"MATCH|SUCCESS|IDENTICAL|OK$", line) else (
-            "#b42318" if "OUT (fire)" in line or "missing" in line else "#111")
-        b += (f'<text x="22" y="{74 + i * lh}" font-family="{MONO}" font-size="{size}" fill="{colour}" '
+        colour = "#1a7f37" if re.search(r"SUCCESS|IDENTICAL|OK$", line) else (
+            "#b42318" if "missing" in line else "#111")
+        b += (f'<text x="22" y="{y0 + 74 + i * lh}" font-family="{MONO}" font-size="{size}" fill="{colour}" '
               f'xml:space="preserve">{escape(line)}</text>')
+    return b, h
+
+
+def screenshot(name, title, lines, width=1240, size=18):
+    b, h = window(title, lines, 0, width, size)
     svg(name, width, h, b)
 
 
@@ -197,23 +197,36 @@ def run(cmd):
 
 
 def fig_screens():
-    out = run([sys.executable, "-m", "safeexit", "--live", "--fire", "S10,S8"])
-    part = out[out.index("Phase 2"):].splitlines()
-    keep = [l for l in part if l.strip() and not l.startswith("    ") and "legend" not in l]
-    screenshot("fig_screen_safeexit", "python3 -m safeexit --live --fire S10,S8",
-               ["$ python3 -m safeexit --live --fire S10,S8"] + keep, size=18)
-
     out = run([sys.executable, "-m", "lightdrop", "demo", "--size", "500000",
                "--loss", "0.2", "--corrupt", "0.05", "--seed", "7"])
     lines = [re.sub(r"/tmp/lightdrop_\w+/", "", l) for l in out.splitlines()]
     lines = [l for l in lines if l.strip() and "received copy" not in l]
     screenshot("fig_screen_lightdrop", "python3 -m lightdrop demo --loss 0.2 --corrupt 0.05",
-               ["$ python3 -m lightdrop demo --size 500000 --loss 0.2 --corrupt 0.05 --seed 7"] + lines, size=18)
+               ["$ python3 -m lightdrop demo --size 500000 --loss 0.2 --corrupt 0.05 --seed 7"] + lines)
+
+    # two terminals: receiver and sender as separate processes
+    tmp = Path(tempfile.mkdtemp())
+    (tmp / "photo.jpg").write_bytes(os.urandom(300_000))
+    rx = subprocess.Popen([sys.executable, "-m", "lightdrop", "receive", "--port", "9000", "--out", "downloads"],
+                          cwd=tmp, stdout=subprocess.PIPE, text=True, env={**os.environ, "PYTHONPATH": str(ROOT)})
+    time.sleep(1)
+    tx = subprocess.run([sys.executable, "-m", "lightdrop", "send", "photo.jpg", "--host", "127.0.0.1",
+                         "--port", "9000", "--loss", "0.1", "--corrupt", "0.02", "--seed", "3"],
+                        cwd=tmp, capture_output=True, text=True, timeout=60,
+                        env={**os.environ, "PYTHONPATH": str(ROOT)}).stdout
+    time.sleep(0.5)
+    rx.terminate()
+    rlines = [re.sub(re.escape(str(tmp)) + "/", "", l) for l in rx.communicate()[0].splitlines() if l.strip()]
+    slines = [l for l in tx.splitlines() if l.strip()]
+    b1, h1 = window("Terminal 1 - receiver", ["$ python3 -m lightdrop receive --port 9000 --out downloads"] + rlines)
+    b2, h2 = window("Terminal 2 - sender", ["$ python3 -m lightdrop send photo.jpg --host 127.0.0.1 --port 9000 "
+                                           "--loss 0.1 --corrupt 0.02 --seed 3"] + slines, h1 + 24)
+    svg("fig_screen_two", 1240, h1 + 24 + h2, b1 + b2)
 
 
 if __name__ == "__main__":
     fig_architecture()
     fig_flow_lightdrop()
-    fig_flow_safeexit()
+    fig_flow_receiver()
     fig_screens()
     print("ok")

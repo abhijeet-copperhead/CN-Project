@@ -5,6 +5,8 @@ import unittest
 from pathlib import Path
 
 from lightdrop import CorruptPacket, PacketType, Receiver, Sender, decode, encode, split_file
+from lightdrop.packet import MAX_PAYLOAD, pack_seq_list, unpack_seq_list
+from lightdrop.sender import TransferError
 
 
 def transfer(data: bytes, **kw):
@@ -40,6 +42,14 @@ class PacketTests(unittest.TestCase):
         self.assertEqual(split_file(b"abcdefg", 3), [b"abc", b"def", b"g"])
         self.assertEqual(split_file(b"", 3), [b""])
 
+    def test_nack_list_roundtrip(self):
+        seqs = [0, 7, 99, 4_000_000]
+        self.assertEqual(unpack_seq_list(pack_seq_list(seqs)), seqs)
+
+    def test_payload_too_large(self):
+        with self.assertRaises(ValueError):
+            encode(PacketType.DATA, 1, 0, 1, b"x" * (MAX_PAYLOAD + 1))
+
 
 class TransferTests(unittest.TestCase):
     def test_clean_transfer(self):
@@ -59,6 +69,17 @@ class TransferTests(unittest.TestCase):
         stats, got = transfer(b"")
         self.assertTrue(stats["ok"])
         self.assertEqual(got, b"")
+
+    def test_largest_packets(self):
+        data = os.urandom(50_000)
+        stats, got = transfer(data, chunk_size=MAX_PAYLOAD, loss=0.1, seed=3)
+        self.assertEqual(got, data)
+
+    def test_receiver_not_running(self):
+        tmp = Path(tempfile.mkdtemp())
+        (tmp / "a.bin").write_bytes(b"abc")
+        with self.assertRaises(TransferError):
+            Sender(tmp / "a.bin", "127.0.0.1", 9, timeout=0.05, max_retries=3, log=None).send()
 
 
 if __name__ == "__main__":
