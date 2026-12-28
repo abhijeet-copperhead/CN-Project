@@ -1,0 +1,96 @@
+{
+  "convergence": {
+    "Plain distance vector": [
+      3,
+      97,
+      97,
+      66
+    ],
+    "Poisoned reverse": [
+      4,
+      66,
+      66,
+      66
+    ],
+    "Poisoned reverse + loop guard": [
+      4,
+      9,
+      9,
+      9
+    ]
+  },
+  "lightdrop": [
+    {
+      "loss": 0,
+      "corrupt": 0,
+      "sent": 977,
+      "resent": 0,
+      "rounds": 0,
+      "dropped": 0,
+      "corrupted": 0,
+      "crc_rejected": 0,
+      "seconds": 0.018,
+      "ok": true
+    },
+    {
+      "loss": 0.05,
+      "corrupt": 0.01,
+      "sent": 1033,
+      "resent": 56,
+      "rounds": 1,
+      "dropped": 45,
+      "corrupted": 11,
+      "crc_rejected": 11,
+      "seconds": 0.05,
+      "ok": true
+    },
+    {
+      "loss": 0.1,
+      "corrupt": 0.02,
+      "sent": 1099,
+      "resent": 122,
+      "rounds": 2,
+      "dropped": 108,
+      "corrupted": 15,
+      "crc_rejected": 15,
+      "seconds": 0.548,
+      "ok": true
+    },
+    {
+      "loss": 0.2,
+      "corrupt": 0.05,
+      "sent": 1271,
+      "resent": 294,
+      "rounds": 5,
+      "dropped": 245,
+      "corrupted": 51,
+      "crc_rejected": 51,
+      "seconds": 1.056,
+      "ok": true
+    },
+    {
+      "loss": 0.3,
+      "corrupt": 0.05,
+      "sent": 1516,
+      "resent": 539,
+      "rounds": 7,
+      "dropped": 490,
+      "corrupted": 60,
+      "crc_rejected": 60,
+      "seconds": 5.576,
+      "ok": true
+    },
+    {
+      "loss": 0.5,
+      "corrupt": 0.1,
+      "sent": 2151,
+      "resent": 1174,
+      "rounds": 14,
+      "dropped": 1081,
+      "corrupted": 124,
+      "crc_rejected": 124,
+      "seconds": 15.621,
+      "ok": true
+    }
+  ]
+}

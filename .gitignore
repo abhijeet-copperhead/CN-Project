@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+downloads/
+received_*
+.venv/
+node_modules/
+package*.json
