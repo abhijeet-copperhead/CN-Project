@@ -22,8 +22,8 @@ const STUDENT = "Abhijeet Sharma";
 const USN = "1DT24IS003";
 
 const SERIF = "Times New Roman";
-const SANS = "Arial";
-const MONO = "Courier New";
+const SANS = "Times New Roman";   // captions too: whole report in Times New Roman
+const MONO = "Times New Roman";
 const LINE = 336;                                   // about 1.4 lines
 const PAGE = { width: 11906, height: 16838 };       // A4
 const MARGIN = { top: 1134, bottom: 1134, left: 1134, right: 1134, footer: 560 };
@@ -331,7 +331,10 @@ add(section(5, "Methodology"),
   P("Both programs follow the same plan: first a clear model, then simple rules for each node, and finally a check against a known correct answer."),
   sub("5.1 Signs as routers"),
   P("The floor is a graph. Signs and exits are nodes, and corridors are links with their length in metres. Every sign keeps a table with three values for each exit: the distance, the next sign and the full path. In every round each sign sends this table to its neighbours. Then it calculates the Bellman-Ford equation [3], [7]:"),
-  formula("Dₓ(exit) = min over neighbours v of [ c(x, v) + Dᵥ(exit) ]"),
+  new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 60, after: 120, line: LINE },
+    children: [["D", {}], ["x", { subScript: true }], ["(exit) = min over neighbours v of [ c(x, v) + D", {}],
+               ["v", { subScript: true }], ["(exit) ]", {}]]
+      .map(([text, o]) => new TextRun({ text, font: SERIF, size: 24, bold: true, ...o })) }),
   P("Here c(x, v) is the length of the corridor to the neighbour v. An exit always has the distance 0 to itself. When no table changes in a round, the signs have agreed and each sign shows an arrow to its next sign. Hazards only change the link costs. A sign on fire stops sending and its corridors get the cost infinity. A smoky corridor counts five times its length."),
   sub("5.2 Stopping routing loops"),
   P("When an exit is cut off, two signs can each believe that the other still has a way out. They then increase their distance a little in every round. This is the count-to-infinity problem [1]. Three rules stop it:"),
@@ -484,7 +487,13 @@ const border = { style: BorderStyle.SINGLE, size: 48, color: "000000", space: 24
 const doc = new Document({
   creator: STUDENT,
   title: "SafeExit and LightDrop - CCA Report",
-  styles: { default: { document: { run: { font: SERIF, size: 24 } } } },
+  styles: {
+    default: {
+      document: { run: { font: SERIF, size: 24 } },
+      heading1: { run: { font: SERIF, size: 29, bold: true, color: "000000" } },
+      heading2: { run: { font: SERIF, size: 25, bold: true, color: "000000" } },
+    },
+  },
   numbering: { config: [{ reference: "bullets", levels: [{ level: 0, format: LevelFormat.BULLET, text: "•",
     alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 360, hanging: 360 } } } }] }] },
   sections: [{
