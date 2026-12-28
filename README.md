@@ -106,14 +106,14 @@ experiments.py reproduces the tables in the report
 
 ## Report
 
-`report/CN_Project_Report.docx` and `report/CN_Project_Report.pdf` contain the 15-page project report. It uses A4 paper, Times New Roman 12 pt, 1.5 line spacing, and margins of 1.5" on the left and 1" elsewhere. Before you submit it, replace the `[Student Name]`, `[Roll Number]`, `[Guide Name]` and `[Institute Name]` placeholders on the title page.
+`report/CCA_Report_SafeExit_LightDrop_Abhijeet_Sharma_1DT24IS003.pdf` (and the editable `.docx`) is the CCA report in the DSATM format. It runs to 17 pages: a title page, contents tables, sections 1 to 9, 10 figures and 7 tables. It uses A4 paper and Times New Roman, with a border on every page.
 
 To rebuild the report after changing code or text (needs Node.js and LibreOffice):
 
 ```bash
-python3 report/figures.py                                        # figures + measured results
-cd report/fig && soffice --headless --convert-to png *.svg && cd ../..
-cd report && npm install docx@9 && node build_report.js
-soffice --headless --convert-to pdf CN_Project_Report.docx
-python3 toc_pages.py && node build_report.js                     # refresh contents page numbers
+python3 report/figures.py && python3 report/figures2.py          # figures + measured results
+cd report/fig && soffice --headless --convert-to png *.svg && cd ..
+npm install docx@9 && node build_report.js
+soffice --headless --convert-to pdf CCA_Report_*.docx
+python3 page_numbers.py CCA_Report_*.pdf && node build_report.js  # fill in page numbers, then convert again
 ```
