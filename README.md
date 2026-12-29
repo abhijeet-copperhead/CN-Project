@@ -23,6 +23,55 @@ cd CN-Project
 
 ---
 
+## How to run (step by step)
+
+**1. Go to the project folder**
+```bash
+cd CN-Project
+```
+
+**2. Run the demo (main thing to show)**
+```bash
+python3 -m lightdrop demo --loss 0.2 --corrupt 0.05
+```
+It splits a test file into packets, loses 20 % and damages 5 % on purpose, recovers them with NACK, and ends with `SUCCESS - file is identical`.
+
+**3. Run the tests**
+```bash
+python3 -m unittest discover -s tests
+```
+
+**4. Two terminals (real use)**
+
+Terminal 1, receiver:
+```bash
+python3 -m lightdrop receive --port 9000 --out downloads
+```
+
+Terminal 2, sender:
+```bash
+python3 -m lightdrop send report/CCA_Report_LightDrop_Abhijeet_Sharma_1DT24IS003.pdf --host 127.0.0.1 --port 9000 --loss 0.2 --corrupt 0.05
+```
+Press **Ctrl + C** in Terminal 1 to stop the receiver. The received file is in `downloads/`. For two computers, use the receiver's IP address after `--host`.
+
+**5. Open the report**
+```bash
+xdg-open report/CCA_Report_LightDrop_Abhijeet_Sharma_1DT24IS003.pdf
+```
+(Windows: `start report\CCA_Report_LightDrop_Abhijeet_Sharma_1DT24IS003.pdf`, macOS: `open report/...`)
+
+### How it works (simple)
+
+1. **Lost:** `channel.py` rolls a dice and sometimes just doesn't send a packet.
+2. **Damaged:** `channel.py` flips one bit inside a packet.
+3. **Checked:** every packet has a CRC-32 code (`packet.py`). If the receiver's code doesn't match, the packet is thrown away.
+4. **Finding missing:** every packet has a number. The receiver lists the numbers it doesn't have (`receiver.py`).
+5. **Asking again:** the receiver sends a NACK, for example "send 5, 12, 40 again".
+6. **Resending:** the sender resends only those, and repeats until nothing is missing (`sender.py`).
+7. **Final check:** the receiver checks the whole file with SHA-256. If it matches, the file is perfect.
+
+---
+
 ## LightDrop
 
 **Quick demo** (sender and receiver on one machine, with 20% packet loss and 5% corruption):
