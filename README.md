@@ -71,7 +71,7 @@ experiments.py reproduces the tables in the report
 
 ## Report
 
-`report/CCA_Report_LightDrop_Abhijeet_Sharma_1DT24IS003.pdf` (and the editable `.docx`) is the CCA report in the DSATM format. It runs to 16 pages: a title page, contents tables, sections 1 to 9, 9 figures and 8 tables. It uses A4 paper and Times New Roman, with a border on every page.
+`report/CCA_Report_LightDrop_Abhijeet_Sharma_1DT24IS003.pdf` (and the editable `.docx`) is the CCA report in the DSATM format. It runs to 17 pages: a title page, contents tables, sections 1 to 9 (with the SDG theme in 1.1), 10 figures and 8 tables. It uses A4 paper and Times New Roman, with a border on every page.
 
 To rebuild the report after changing code or text (needs Node.js and LibreOffice):
 

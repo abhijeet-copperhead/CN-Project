@@ -156,6 +156,50 @@ def fig_lightdrop():
     return rows
 
 
+def line_chart(name, title, groups, series, values, ylabel, colours, dashed=()):
+    W, H, ml, mb, mt = 1000, 600, 100, 110, 70
+    pw, ph = W - ml - 60, H - mb - mt
+    vmax = 2500
+    body = text(W / 2, 42, title, 30, weight="bold")
+    for t in range(6):
+        val = vmax * t / 5
+        y = mt + ph - ph * t / 5
+        body += f'<line x1="{ml}" y1="{y}" x2="{ml+pw}" y2="{y}" stroke="#ddd"/>'
+        body += text(ml - 12, y + 8, f"{val:.0f}", 24, anchor="end")
+    body += f'<line x1="{ml}" y1="{mt+ph}" x2="{ml+pw}" y2="{mt+ph}" stroke="#000" stroke-width="2"/>'
+    body += f'<line x1="{ml}" y1="{mt}" x2="{ml}" y2="{mt+ph}" stroke="#000" stroke-width="2"/>'
+    body += f'<text x="30" y="{mt+ph/2}" font-family="{FONT}" font-size="24" text-anchor="middle" transform="rotate(-90 30 {mt+ph/2})">{ylabel}</text>'
+    gw = pw / len(groups)
+    X = [ml + gw * (i + 0.5) for i in range(len(groups))]
+    for i, g in enumerate(groups):
+        body += text(X[i], mt + ph + 34, g, 24)
+    for si, vals in enumerate(values):
+        pts = [(X[i], mt + ph - ph * v / vmax) for i, v in enumerate(vals)]
+        dash = 'stroke-dasharray="12 8"' if si in dashed else ""
+        body += (f'<polyline points="{" ".join(f"{x},{y}" for x, y in pts)}" fill="none" '
+                 f'stroke="{colours[si]}" stroke-width="4" {dash}/>')
+        for (x, y), v in zip(pts, vals):
+            body += f'<circle cx="{x}" cy="{y}" r="7" fill="{colours[si]}"/>'
+            if si == len(values) - 1:
+                body += text(x - 12, y - 16, f"{v:g}", 22, anchor="end")
+            else:
+                body += text(x + 12, y + 30, f"{v:g}", 22, anchor="start", fill="#555")
+    lx = ml + 20
+    for si, sname in enumerate(series):
+        body += f'<line x1="{lx}" y1="{H-37}" x2="{lx+40}" y2="{H-37}" stroke="{colours[si]}" stroke-width="4" {"stroke-dasharray=\"12 8\"" if si in dashed else ""}/>'
+        body += text(lx + 50, H - 30, sname, 24, anchor="start")
+        lx += 70 + len(sname) * 12
+    svg(name, W, H, body)
+
+
+def fig_formula(rows):
+    calc = [round(977 / (1 - (r["loss"] + (1 - r["loss"]) * r["corrupt"]))) for r in rows]
+    line_chart("fig_formula", "Calculated and measured packets sent (977-packet file)",
+               [f"{int(r['loss']*100)}% / {int(r['corrupt']*100)}%" for r in rows],
+               ["Calculated S = N / (1 - q)", "Measured"],
+               [calc, [r["sent"] for r in rows]], "Packets sent", ["#888888", "#4f7cc0"], dashed=(0,))
+
+
 def chunk_sizes():
     data = os.urandom(1_000_000)
     tmp = Path(tempfile.mkdtemp())
@@ -198,5 +242,6 @@ if __name__ == "__main__":
     fig_packet()
     fig_sequence()
     results = {"lightdrop": fig_lightdrop(), "chunks": chunk_sizes(), "crc": crc_test()}
+    fig_formula(results["lightdrop"])
     (OUT / "results.json").write_text(json.dumps(results, indent=2))
     print(json.dumps(results, indent=2))

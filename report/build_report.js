@@ -193,7 +193,7 @@ const listHeading = (text, before = 0, pageBreakBefore = false) => new Paragraph
 });
 
 const TOC = [
-  ["1", "Abstract", "s1"],
+  ["1", "Abstract", "s1"], ["1.1", "SDG theme"],
   ["2", "Introduction", "s2"], ["2.1", "Background"], ["2.2", "Why UDP needs help"], ["2.3", "System architecture"],
   ["3", "Objectives of the study", "s3"], ["3.1", "Specific objectives"], ["3.2", "Scope of the study"],
   ["4", "Problem statement", "s4"], ["4.1", "Ways to recover lost packets"], ["4.2", "Ways to detect damaged packets"],
@@ -250,6 +250,7 @@ const ABBR = [
   ["CRC", "Cyclic Redundancy Check"],
   ["IP", "Internet Protocol"],
   ["MTU", "Maximum Transmission Unit"],
+  ["SDG", "Sustainable Development Goal"],
   ["SHA-256", "Secure Hash Algorithm, 256 bits"],
   ["TCP", "Transmission Control Protocol"],
   ["UDP", "User Datagram Protocol"],
@@ -276,6 +277,11 @@ add(section(1, "Abstract"),
   new Paragraph({ spacing: { line: LINE }, alignment: AlignmentType.JUSTIFIED, children: [
     new TextRun({ text: "Keywords: ", bold: true, font: SERIF, size: 24 }),
     new TextRun({ text: "UDP, reliable data transfer, packets, sequence numbers, CRC-32, NACK, selective repeat, SHA-256", font: SERIF, size: 24 })] }),
+  sub("1.1 SDG theme"),
+  new Paragraph({ spacing: { line: LINE, after: 120 }, alignment: AlignmentType.LEFT, children: [
+    new TextRun({ text: "SDG 9: Industry, Innovation and Infrastructure", bold: true, font: SERIF, size: 24 })] }),
+  P("The United Nations Sustainable Development Goal 9 asks for reliable and resilient infrastructure and wider access to information and communication technology. Target 9.c aims at universal and affordable access to the Internet. Many networks, especially in rural areas and developing regions, are slow and lose many packets. LightDrop shows how a file can still be delivered completely and correctly over such a network. It sends again only the missing packets, so little bandwidth is wasted, and it checks every packet and the whole file, so the data can be trusted. In this way the project supports dependable digital infrastructure."),
+  P("The project also relates to **SDG 4: Quality Education**. It is free, needs no extra software and shows every step of a reliable protocol, so it can be used to teach computer networks in schools and colleges."),
 );
 
 // 2 ---------------------------------------------------------------------
@@ -391,11 +397,13 @@ add(section(6, "Analysis"),
   ...table("Packets sent for a file of 977 packets", ["Loss", "Damaged", "Calculated S", "Measured", "NACK rounds", "File correct"],
     LD.map((r) => [pct(r.loss), pct(r.corrupt), expected(r), r.sent, r.rounds, r.ok ? "Yes" : "No"]),
     [14, 15, 18, 17, 18, 18], ["c", "c", "c", "c", "c", "c"]),
-  P("The measured values in Table 5 are close to the formula in every case. The small differences come from chance, because the losses are random. This shows that LightDrop sends again only what is really missing. Fig. 8 compares all sent packets with the repeated ones."),
-  ...figure("fig_lightdrop.png", "Packets Sent and Repeated for Different Losses", 5.0),
+  P("Fig. 8 shows Table 5 as a line graph. The measured line follows the calculated line closely in every case. The small differences come from chance, because the losses are random. This shows that LightDrop sends again only what is really missing."),
+  ...figure("fig_formula.png", "Calculated and Measured Packets Sent", 4.4),
+  P("Fig. 9 compares all sent packets with the repeated ones. The red bars grow with the loss, while the file itself always stays 977 packets."),
+  ...figure("fig_lightdrop.png", "Packets Sent and Repeated for Different Losses", 4.4),
   sub("6.4 How long does a transfer take?"),
-  P("Fig. 9 shows the time for the same transfers. Without loss, 1 MB takes only a few hundredths of a second on one computer. With more loss the time grows much faster than the number of packets. The reason is the control messages: when a DONE or a NACK is lost, the sender waits 0.5 seconds before it asks again. At 50 % loss many of these messages are lost, and the waiting takes most of the 15.6 seconds."),
-  ...figure("fig_time.png", "Time to Send a 1 MB File", 5.0),
+  P("Fig. 10 shows the time for the same transfers. Without loss, 1 MB takes only a few hundredths of a second on one computer. With more loss the time grows much faster than the number of packets. The reason is the control messages: when a DONE or a NACK is lost, the sender waits 0.5 seconds before it asks again. At 50 % loss many of these messages are lost, and the waiting takes most of the 15.6 seconds."),
+  ...figure("fig_time.png", "Time to Send a 1 MB File", 4.4),
   sub("6.5 Effect of the packet size"),
   P("The same 1 MB file was sent with four packet sizes, each time with 10 % loss and 2 % damage. Table 6 shows the results. Bytes on the wire include the 22-byte header of every packet."),
   ...table("Effect of the packet size (10 % loss, 2 % damage)", ["Packet size", "Packets", "Sent", "Header share", "Bytes on the wire", "File correct"],
